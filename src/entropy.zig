@@ -205,7 +205,7 @@ pub const SymbolDecoder = struct {
 };
 
 /// Minimal test-only AV1 15-bit CDF range encoder for exact round-trip verification of `SymbolDecoder`.
-const SymbolEncoder = struct {
+pub const SymbolEncoder = struct {
     bits: [65536]u1 = @splat(0),
     bit_len: usize = 0,
     low: u32 = 0,
@@ -230,7 +230,7 @@ const SymbolEncoder = struct {
         self.bit_len += 1;
     }
 
-    fn encodeSymbolStatic(self: *SymbolEncoder, cdf: []const u16, sym: u16) void {
+    pub fn encodeSymbolStatic(self: *SymbolEncoder, cdf: []const u16, sym: u16) void {
         const n_syms = cdf.len;
         std.debug.assert(n_syms >= 2 and sym < n_syms);
 
@@ -260,7 +260,7 @@ const SymbolEncoder = struct {
         }
     }
 
-    fn encodeSymbol(self: *SymbolEncoder, cdf: []u16, sym: u16, allow_update: bool) void {
+    pub fn encodeSymbol(self: *SymbolEncoder, cdf: []u16, sym: u16, allow_update: bool) void {
         const n_syms = cdf.len - 1;
         self.encodeSymbolStatic(cdf[0..n_syms], sym);
         if (allow_update and !self.disable_cdf_update) {
@@ -268,12 +268,12 @@ const SymbolEncoder = struct {
         }
     }
 
-    fn encodeBool(self: *SymbolEncoder, b: bool) void {
+    pub fn encodeBool(self: *SymbolEncoder, b: bool) void {
         const bool_cdf = [_]u16{ 1 << 14, 1 << 15 };
         self.encodeSymbolStatic(&bool_cdf, @intFromBool(b));
     }
 
-    fn encodeLiteral(self: *SymbolEncoder, val: u32, n: u6) void {
+    pub fn encodeLiteral(self: *SymbolEncoder, val: u32, n: u6) void {
         var i: usize = 0;
         while (i < n) : (i += 1) {
             const shift: u5 = @intCast(n - 1 - i);
@@ -281,7 +281,7 @@ const SymbolEncoder = struct {
         }
     }
 
-    fn encodeNs(self: *SymbolEncoder, val: u32, n: u32) void {
+    pub fn encodeNs(self: *SymbolEncoder, val: u32, n: u32) void {
         if (n <= 1) return;
         const w: u6 = @as(u6, obu.floorLog2(n)) + 1;
         const m: u32 = (@as(u32, 1) << @intCast(w)) - n;
@@ -293,7 +293,7 @@ const SymbolEncoder = struct {
         }
     }
 
-    fn encodeSubeExp(self: *SymbolEncoder, val: u32, num_syms: u32) void {
+    pub fn encodeSubeExp(self: *SymbolEncoder, val: u32, num_syms: u32) void {
         var i: u5 = 0;
         var mk: u32 = 0;
         const k: u5 = 3;
@@ -315,7 +315,7 @@ const SymbolEncoder = struct {
         }
     }
 
-    fn finish(self: *SymbolEncoder, out_buf: []u8) []const u8 {
+    pub fn finish(self: *SymbolEncoder, out_buf: []u8) []const u8 {
         var i: usize = 0;
         while (i < 15) : (i += 1) {
             const shift: u5 = @intCast(14 - i);

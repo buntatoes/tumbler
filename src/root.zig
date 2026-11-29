@@ -9,6 +9,8 @@ pub const obu = @import("obu.zig");
 pub const frame = @import("frame.zig");
 pub const entropy = @import("entropy.zig");
 pub const itx = @import("itx.zig");
+pub const recon = @import("recon.zig");
+pub const tile = @import("tile.zig");
 pub const c_abi = @import("c_abi.zig");
 
 comptime {
@@ -20,6 +22,8 @@ test {
     _ = frame;
     _ = entropy;
     _ = itx;
+    _ = recon;
+    _ = tile;
     _ = c_abi;
 }
 

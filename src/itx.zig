@@ -34,6 +34,32 @@ const COS128_52: i64 = 1189;
 const COS128_56: i64 = 799;
 const COS128_60: i64 = 401;
 
+// Full 12-bit cos128(angle) lookup table for angle in [0, 64] (AV1 Spec Section 7.13.2.1).
+const COS128_TABLE = [65]i64{
+    4096, 4095, 4091, 4085, 4076, 4065, 4052, 4036,
+    4017, 3996, 3973, 3948, 3920, 3889, 3857, 3822,
+    3784, 3745, 3703, 3659, 3612, 3564, 3513, 3461,
+    3406, 3349, 3290, 3229, 3166, 3102, 3035, 2967,
+    2896, 2824, 2751, 2675, 2598, 2520, 2440, 2359,
+    2276, 2191, 2106, 2019, 1931, 1842, 1751, 1660,
+    1567, 1474, 1380, 1285, 1189, 1092, 995,  897,
+    799,  700,  601,  501,  401,  301,  201,  101,
+    0,
+};
+
+inline fn cos128(angle_raw: i32) i64 {
+    var a: i32 = @mod(angle_raw, 256);
+    if (a < 0) a += 256;
+    if (a <= 64) return COS128_TABLE[@intCast(a)];
+    if (a <= 128) return -COS128_TABLE[@intCast(128 - a)];
+    if (a <= 192) return -COS128_TABLE[@intCast(a - 128)];
+    return COS128_TABLE[@intCast(256 - a)];
+}
+
+inline fn sin128(angle_raw: i32) i64 {
+    return cos128(64 - angle_raw);
+}
+
 // AV1 Spec Section 7.13.2.6: 4-point ADST (DST-VII) constants = round(4096 * (2*sqrt(2)/3) * sin(k * pi / 9)).
 const SINPI_1_9: i64 = 1321;
 const SINPI_2_9: i64 = 2482;
@@ -414,6 +440,147 @@ pub fn addResidual8x8(dst: []u16, stride: usize, coeffs: [64]i32, tx: TxType2D, 
     }
 }
 
+inline fn round2ShiftScalar(x: i64, comptime shift: u6) i32 {
+    if (shift == 0) return @intCast(x);
+    const bias: i64 = @as(i64, 1) << (shift - 1);
+    return @intCast((x + bias) >> shift);
+}
+
+inline fn clampRangeScalar(x: i32, bit_depth: u8) i32 {
+    const bd: u5 = @intCast(bit_depth);
+    const limit: i32 = @as(i32, 1) << (bd + 7);
+    return std.math.clamp(x, -limit, limit - 1);
+}
+
+/// 16-point 1D inverse transform (AV1 Spec Sections 7.13.2.4, 7.13.2.8, 7.13.2.10).
+pub fn transform1d16(tx: TxType1D, in: [16]i32, bit_depth: u8) [16]i32 {
+    var out: [16]i32 = @splat(0);
+    switch (tx) {
+        .dct => {
+            for (0..16) |n| {
+                var acc: i64 = @as(i64, in[0]) * COS128_32;
+                for (1..16) |k| {
+                    const angle: i32 = @intCast((k * (2 * n + 1) * 4) & 255);
+                    acc += @as(i64, in[k]) * cos128(angle);
+                }
+                out[n] = clampRangeScalar(round2ShiftScalar(acc, 12), bit_depth);
+            }
+        },
+        .adst, .flipadst => {
+            for (0..16) |n| {
+                var acc: i64 = 0;
+                for (0..16) |k| {
+                    const angle: i32 = @intCast(((2 * k + 1) * (2 * n + 1) * 2) & 255);
+                    acc += @as(i64, in[k]) * sin128(angle);
+                }
+                const dst_idx = if (tx == .flipadst) 15 - n else n;
+                out[dst_idx] = clampRangeScalar(round2ShiftScalar(acc, 12), bit_depth);
+            }
+        },
+        .identity => {
+            for (0..16) |n| {
+                out[n] = clampRangeScalar(round2ShiftScalar(@as(i64, in[n]) * 2896, 10), bit_depth);
+            }
+        },
+    }
+    return out;
+}
+
+/// 32-point 1D inverse transform (AV1 Spec Sections 7.13.2.5, 7.13.2.10).
+pub fn transform1d32(tx: TxType1D, in: [32]i32, bit_depth: u8) [32]i32 {
+    var out: [32]i32 = @splat(0);
+    switch (tx) {
+        .dct => {
+            for (0..32) |n| {
+                var acc: i64 = @as(i64, in[0]) * COS128_32;
+                for (1..32) |k| {
+                    const angle: i32 = @intCast((k * (2 * n + 1) * 2) & 255);
+                    acc += @as(i64, in[k]) * cos128(angle);
+                }
+                out[n] = clampRangeScalar(round2ShiftScalar(acc, 12), bit_depth);
+            }
+        },
+        .identity => {
+            for (0..32) |n| {
+                out[n] = clampRangeScalar(in[n] * 4, bit_depth);
+            }
+        },
+        .adst, .flipadst => {
+            // AV1 Spec restricts 32-pt to DCT and IDENTITY; fall back cleanly to DCT if requested.
+            return transform1d32(.dct, in, bit_depth);
+        },
+    }
+    return out;
+}
+
+/// 2D 16x16 AV1 inverse transform (rowShift = 2, colShift = 4).
+pub fn itx16x16(coeffs: *const [256]i32, tx: TxType2D, bit_depth: u8) [256]i32 {
+    var mid: [256]i32 = undefined;
+    for (0..16) |r| {
+        var row_in: [16]i32 = undefined;
+        for (0..16) |c| row_in[c] = coeffs[r * 16 + c];
+        const row_out = transform1d16(tx.row, row_in, bit_depth);
+        for (0..16) |c| {
+            mid[r * 16 + c] = round2ShiftScalar(row_out[c], 2);
+        }
+    }
+    var out: [256]i32 = undefined;
+    for (0..16) |c| {
+        var col_in: [16]i32 = undefined;
+        for (0..16) |r| col_in[r] = mid[r * 16 + c];
+        const col_out = transform1d16(tx.col, col_in, bit_depth);
+        for (0..16) |r| {
+            out[r * 16 + c] = round2ShiftScalar(col_out[r], 4);
+        }
+    }
+    return out;
+}
+
+/// 2D 32x32 AV1 inverse transform (rowShift = 2, colShift = 4).
+pub fn itx32x32(coeffs: *const [1024]i32, tx: TxType2D, bit_depth: u8) [1024]i32 {
+    var mid: [1024]i32 = undefined;
+    for (0..32) |r| {
+        var row_in: [32]i32 = undefined;
+        for (0..32) |c| row_in[c] = coeffs[r * 32 + c];
+        const row_out = transform1d32(tx.row, row_in, bit_depth);
+        for (0..32) |c| {
+            mid[r * 32 + c] = round2ShiftScalar(row_out[c], 2);
+        }
+    }
+    var out: [1024]i32 = undefined;
+    for (0..32) |c| {
+        var col_in: [32]i32 = undefined;
+        for (0..32) |r| col_in[r] = mid[r * 32 + c];
+        const col_out = transform1d32(tx.col, col_in, bit_depth);
+        for (0..32) |r| {
+            out[r * 32 + c] = round2ShiftScalar(col_out[r], 4);
+        }
+    }
+    return out;
+}
+
+/// Adds a 16x16 residual block to a u16 plane and clamps to `[0, (1 << bit_depth) - 1]`.
+pub fn addResidual16x16(dst: []u16, stride: usize, coeffs: *const [256]i32, tx: TxType2D, bit_depth: u8) void {
+    const res = itx16x16(coeffs, tx, bit_depth);
+    for (0..16) |r| {
+        for (0..16) |c| {
+            const idx = r * stride + c;
+            dst[idx] = clampPixel(@as(i32, dst[idx]) + res[r * 16 + c], bit_depth);
+        }
+    }
+}
+
+/// Adds a 32x32 residual block to a u16 plane and clamps to `[0, (1 << bit_depth) - 1]`.
+pub fn addResidual32x32(dst: []u16, stride: usize, coeffs: *const [1024]i32, tx: TxType2D, bit_depth: u8) void {
+    const res = itx32x32(coeffs, tx, bit_depth);
+    for (0..32) |r| {
+        for (0..32) |c| {
+            const idx = r * stride + c;
+            dst[idx] = clampPixel(@as(i32, dst[idx]) + res[r * 32 + c], bit_depth);
+        }
+    }
+}
+
 test "itx4x4 and itx8x8 DC impulse and clamping across 8/10/12-bit" {
     // 4x4 DC impulse: C[0][0] = 32 * P -> every pixel residual = P
     var c4: [16]i32 = @splat(0);
@@ -550,4 +717,34 @@ test "2D itx4x4 and itx8x8 orthonormal energy preservation across all 16 tx comb
             try std.testing.expect(rel_err < 0.015);
         }
     }
+}
+
+test "itx16x16 and itx32x32 DC impulse and orthonormal energy preservation" {
+    // 16x16 DC impulse: C[0][0] = 128 * P -> every pixel = P
+    var c16: [256]i32 = @splat(0);
+    c16[0] = 128 * 19;
+    const out16 = itx16x16(&c16, .{ .row = .dct, .col = .dct }, 8);
+    for (out16) |v| {
+        try std.testing.expectEqual(@as(i32, 19), v);
+    }
+
+    // 32x32 DC impulse: C[0][0] = 128 * P -> every pixel = P (rowShift=2, colShift=4)
+    var c32: [1024]i32 = @splat(0);
+    c32[0] = 128 * 11;
+    const out32 = itx32x32(&c32, .{ .row = .dct, .col = .dct }, 10);
+    for (out32) |v| {
+        try std.testing.expectEqual(@as(i32, 11), v);
+    }
+
+    // Energy check on 16x16 DCT_DCT (gain 1/8 -> energy ratio 1/64)
+    var e_in16: f64 = 0;
+    for (0..256) |i| {
+        const v: i32 = @as(i32, @intCast((i * 53 + 17) % 180)) * 8 - 720;
+        c16[i] = v;
+        e_in16 += @as(f64, @floatFromInt(v)) * @as(f64, @floatFromInt(v));
+    }
+    const out16_e = itx16x16(&c16, .{ .row = .dct, .col = .dct }, 12);
+    var e_out16: f64 = 0;
+    for (out16_e) |v| e_out16 += @as(f64, @floatFromInt(v)) * @as(f64, @floatFromInt(v));
+    try std.testing.expect(@abs(e_out16 - (e_in16 / 64.0)) / (e_in16 / 64.0) < 0.015);
 }

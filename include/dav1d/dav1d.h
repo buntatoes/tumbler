@@ -6,14 +6,43 @@
 #ifndef TUMBLER_DAV1D_H
 #define TUMBLER_DAV1D_H
 
-#include <stddef.h>
-#include <stdint.h>
+#include <errno.h>
+#include <stdarg.h>
+
+#include "common.h"
+#include "data.h"
+#include "picture.h"
+#include "version.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef struct Dav1dContext Dav1dContext;
+typedef struct Dav1dRef Dav1dRef;
+
+#define DAV1D_MAX_THREADS     256
+#define DAV1D_MAX_FRAME_DELAY 256
+
+typedef struct Dav1dLogger {
+    void *cookie;
+    void (*callback)(void *cookie, const char *format, va_list ap);
+} Dav1dLogger;
+
+enum Dav1dInloopFilterType {
+    DAV1D_INLOOPFILTER_NONE        = 0,
+    DAV1D_INLOOPFILTER_DEBLOCK     = 1 << 0,
+    DAV1D_INLOOPFILTER_CDEF        = 1 << 1,
+    DAV1D_INLOOPFILTER_RESTORATION = 1 << 2,
+    DAV1D_INLOOPFILTER_ALL         = (1 << 0) | (1 << 1) | (1 << 2)
+};
+
+enum Dav1dDecodeFrameType {
+    DAV1D_DECODEFRAMETYPE_ALL       = 0,
+    DAV1D_DECODEFRAMETYPE_REFERENCE = 1,
+    DAV1D_DECODEFRAMETYPE_INTRA     = 2,
+    DAV1D_DECODEFRAMETYPE_KEY       = 3
+};
 
 typedef struct Dav1dSettings {
     int n_threads;
@@ -22,42 +51,35 @@ typedef struct Dav1dSettings {
     int operating_point;
     int all_layers;
     unsigned frame_size_limit;
+    Dav1dPicAllocator allocator;
+    Dav1dLogger logger;
     int strict_std_compliance;
     int output_invisible_frames;
-    unsigned inloop_filters;
-    unsigned decode_frame_type;
+    enum Dav1dInloopFilterType inloop_filters;
+    enum Dav1dDecodeFrameType decode_frame_type;
+    uint8_t reserved[16];
 } Dav1dSettings;
 
-typedef struct Dav1dData {
-    const uint8_t *data;
-    size_t sz;
-    void *ref;
-    int64_t m_timestamp;
-    int64_t m_duration;
-    int64_t m_offset;
-    size_t m_size;
-    void *m_user_data;
-} Dav1dData;
+enum Dav1dEventFlags {
+    DAV1D_EVENT_FLAG_NEW_SEQUENCE       = 1 << 0,
+    DAV1D_EVENT_FLAG_NEW_OP_PARAMS_INFO = 1 << 1
+};
 
-typedef struct Dav1dPicture {
-    void *seq_hdr;
-    void *frame_hdr;
-    void *data[3];
-    ptrdiff_t stride[2];
-    int width;
-    int height;
-    int bpc;
-} Dav1dPicture;
-
-const char *dav1d_version(void);
-void dav1d_default_settings(Dav1dSettings *s);
-int dav1d_open(Dav1dContext **c_out, const Dav1dSettings *s);
-void dav1d_close(Dav1dContext **c_out);
-void dav1d_flush(Dav1dContext *c);
-int dav1d_send_data(Dav1dContext *c, Dav1dData *in_data);
-int dav1d_get_picture(Dav1dContext *c, Dav1dPicture *out);
-void dav1d_picture_unref(Dav1dPicture *p);
-void dav1d_data_unref(Dav1dData *d);
+DAV1D_API const char *dav1d_version(void);
+DAV1D_API unsigned dav1d_version_api(void);
+DAV1D_API void dav1d_default_settings(Dav1dSettings *s);
+DAV1D_API int dav1d_open(Dav1dContext **c_out, const Dav1dSettings *s);
+DAV1D_API int dav1d_parse_sequence_header(Dav1dSequenceHeader *out,
+                                          const uint8_t *buf, size_t sz);
+DAV1D_API int dav1d_send_data(Dav1dContext *c, Dav1dData *in_data);
+DAV1D_API int dav1d_get_picture(Dav1dContext *c, Dav1dPicture *out);
+DAV1D_API int dav1d_apply_grain(Dav1dContext *c, Dav1dPicture *out,
+                                const Dav1dPicture *in_pic);
+DAV1D_API void dav1d_close(Dav1dContext **c_out);
+DAV1D_API void dav1d_flush(Dav1dContext *c);
+DAV1D_API int dav1d_get_event_flags(Dav1dContext *c, enum Dav1dEventFlags *flags);
+DAV1D_API int dav1d_get_decode_error_data_props(Dav1dContext *c, Dav1dDataProps *out);
+DAV1D_API int dav1d_get_frame_delay(const Dav1dSettings *s);
 
 #ifdef __cplusplus
 }
