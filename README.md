@@ -10,12 +10,9 @@
 
 ---
 
-> [!NOTE]
-> **Developer's Note:** I started this project simply because I enjoy building things—it was never intended for, nor expected to see, widespread adoption. I built it as a gamer as personal insurance in case Valve ever steps away from Proton or Linux gaming. Because Proton's GPL and licensing constraints are difficult to work around, this stack is meant to serve as a cleaner, faster alternative.
-
 ## Overview
 
-**Tumbler** is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media), designed to replace `dav1d` inside **Pisco** while exporting a drop-in `libdav1d` C ABI so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
+**Tumbler** is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media), designed to replace `dav1d` inside **Pisco** as it reaches full frame-decode parity while exporting a drop-in `libdav1d` C ABI so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
 
 ### Roadmap
 1. **Stage 1 (Implemented):** OBU / LEB128 framing, `OBU_SEQUENCE_HEADER` + `ColorConfig` parsing, and `libdav1d` C ABI surface + `pkg-config`.
@@ -35,9 +32,10 @@ zig build test --summary all
 zig build -Doptimize=ReleaseSafe -Dglibc-compat=true
 ```
 
-## License
+## Licensing & Attribution
 
-Licensed under the **Apache License 2.0** (`Apache-2.0`). See [LICENSE](LICENSE) and [PATENTS.AV1](PATENTS.AV1).
+- **Source Code (Apache-2.0)**: All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
+- **Name & Logo (All Rights Reserved)**: The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The Apache License 2.0 does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
 
 ## Trademarks & Non-Affiliation
 
