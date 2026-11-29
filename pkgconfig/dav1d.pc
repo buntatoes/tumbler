@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/../..
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: Tumbler
+Description: Tumbler independent AV1 decoder (C-ABI compatibility layer, not affiliated with VideoLAN or dav1d)
+Version: 1.4.0
+Libs: -L${libdir} -ldav1d
+Cflags: -I${includedir}

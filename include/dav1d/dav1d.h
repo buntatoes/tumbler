@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Copyright (c) 2026 buntatoes
  *
- * Tumbler drop-in C header compatible with libdav1d.
+ * Tumbler independent AV1 decoder (C-ABI compatibility layer, not affiliated with VideoLAN or dav1d).
  */
 #ifndef TUMBLER_DAV1D_H
 #define TUMBLER_DAV1D_H

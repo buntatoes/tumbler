@@ -18,13 +18,13 @@
 **Tumbler** is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media), designed to replace `dav1d` inside **Pisco** while exporting a drop-in `libdav1d` C ABI so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
 
 ### Roadmap
-1. **Stage 1 (Implemented):** OBU / LEB128 framing, `OBU_SEQUENCE_HEADER` parsing, and `libdav1d` C ABI skeleton.
-2. **Stage 2:** Frame header parser, tile group parser, multi-symbol arithmetic entropy decoder (CDF / range coder), and intra prediction (DC, directional, Paeth, CFL, smooth).
-3. **Stage 3:** Inter prediction (motion vectors, warped motion, compound blending), 2D inverse transforms (`DCT`/`ADST`/`FLIPADST`/`IDENTITY`), deblocking, CDEF, loop restoration (Wiener/SGR), and film grain synthesis.
+1. **Stage 1 (Implemented):** OBU / LEB128 framing, `OBU_SEQUENCE_HEADER` + `ColorConfig` parsing, and `libdav1d` C ABI surface + `pkg-config`.
+2. **Stage 2 (In Progress):** `OBU_FRAME_HEADER` / tile / quantization / loop filter / CDEF / loop restoration parsing, 15-bit CDF Daala range decoder with Section 8.2.5 CDF updates, and SIMD 4x4/8x8 inverse transforms (`IDCT`/`IADST`/`FLIPADST`/`IDENTITY`) implemented; intra prediction and tile group decode next.
+3. **Stage 3:** Inter prediction (motion vectors, warped motion, compound blending), full 2D inverse transform sizes, deblocking, CDEF, loop restoration (Wiener/SGR), and film grain synthesis.
 4. **Stage 4:** Hand-tuned x86_64 AVX2/SSSE3 and AArch64 NEON assembly kernels + multi-threaded tile/frame worker pool.
 
 ## Patent & Media Policy
-Tumbler implements **only** the royalty-free AV1 specification (AOM Patent License 1.0). Software decoders for patent-encumbered codecs (H.264/AVC, H.265/HEVC, AAC, VC-1) are intentionally out of scope.
+Tumbler implements **only** the royalty-free AV1 specification covered by the **Alliance for Open Media Patent License 1.0** (included verbatim in [PATENTS.AV1](PATENTS.AV1) and installed with binary outputs). Software decoders for patent-encumbered codecs (H.264/AVC, H.265/HEVC, AAC, VC-1) are intentionally out of scope.
 
 ## Building & Testing
 
@@ -37,4 +37,8 @@ zig build -Doptimize=ReleaseSafe -Dglibc-compat=true
 
 ## License
 
-Licensed under the **Apache License 2.0** (`Apache-2.0`). See [LICENSE](LICENSE).
+Licensed under the **Apache License 2.0** (`Apache-2.0`). See [LICENSE](LICENSE) and [PATENTS.AV1](PATENTS.AV1).
+
+## Trademarks & Non-Affiliation
+
+Tumbler is an independent project by `buntatoes` and is not affiliated with, endorsed by, or sponsored by the Alliance for Open Media, VideoLAN, the GStreamer project, Valve Corporation, or Arm Limited. **AV1** is a trademark of the Alliance for Open Media; **dav1d** is a project of VideoLAN; **Steam** and **Proton** are trademarks of Valve Corporation; **Arm** is a registered trademark of Arm Limited. All third-party C-ABI symbol and header names are used solely for technical interoperability.

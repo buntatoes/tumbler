@@ -26,7 +26,7 @@ pub fn build(b: *std.Build) void {
         .strip = (optimize != .debug),
     });
 
-    // Drop-in libdav1d shared library for GStreamer (gst-plugins-rs) and native C consumers.
+    // C-ABI compatibility shared library for GStreamer and native C consumers.
     const dav1d_so = b.addLibrary(.{
         .name = "dav1d",
         .root_module = tumbler_mod,
@@ -43,14 +43,17 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(tumbler_static);
 
-    // Install C headers.
+    // Install C headers and relocatable pkg-config file.
     b.installDirectory(.{
         .source_dir = b.path("include"),
         .install_dir = .header,
         .install_subdir = "",
     });
+    b.installFile("pkgconfig/dav1d.pc", "lib/pkgconfig/dav1d.pc");
+    b.installFile("LICENSE", "share/doc/tumbler/LICENSE");
+    b.installFile("PATENTS.AV1", "share/doc/tumbler/PATENTS.AV1");
 
-    const test_step = b.step("test", "Run Tumbler AV1 OBU and C-ABI unit tests");
+    const test_step = b.step("test", "Run Tumbler AV1 decoder unit tests");
     const unit_tests = b.addTest(.{ .root_module = tumbler_mod });
     test_step.dependOn(&b.addRunArtifact(unit_tests).step);
 }
