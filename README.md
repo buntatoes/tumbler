@@ -10,6 +10,9 @@
 
 ---
 
+> [!NOTE]
+> **Developer's Note:** I am currently in college for Computer Science and learning programming, with an understanding of the core concepts behind low-level languages and other programming languages. I personally designed this project and bounced ideas off of AI (Google Gemini / Antigravity), which assisted in its development.
+
 ## Overview
 
 **Tumbler** is a from-scratch 100% pure **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Wired into **Pisco** (`AV1_DEP := tumbler`), it exports thin C ABI compatibility headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
