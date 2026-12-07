@@ -15,15 +15,16 @@
 
 ## Overview
 
-**Tumbler** is a from-scratch 100% pure **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Wired into **Pisco** (`AV1_DEP := tumbler`), it exports thin C ABI compatibility headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
+**Tumbler** is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Wired into **[Pisco](https://github.com/buntatoes/pisco)** (`AV1_DEP := tumbler`), it exports thin C ABI compatibility headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
 
-### Roadmap
-1. **Stage 1 (Implemented):** OBU / LEB128 framing, `OBU_SEQUENCE_HEADER` + `ColorConfig` parsing, and `libdav1d` C ABI surface + `pkg-config`.
-2. **Stage 2 (In Progress):** `OBU_FRAME_HEADER` / tile / quantization / loop filter / CDEF / loop restoration parsing, 15-bit CDF Daala range decoder with Section 8.2.5 CDF updates, and SIMD 4x4/8x8 inverse transforms (`IDCT`/`IADST`/`FLIPADST`/`IDENTITY`) implemented; intra prediction and tile group decode next.
-3. **Stage 3:** Inter prediction (motion vectors, warped motion, compound blending), full 2D inverse transform sizes, deblocking, CDEF, loop restoration (Wiener/SGR), and film grain synthesis.
-4. **Stage 4:** Hand-tuned `x86_64` AVX2/SSSE3 assembly kernels + multi-threaded tile/frame worker pool.
+### Key Capabilities
+
+- **AV1 Bitstream & Entropy Core:** OBU/LEB128 framing, sequence and frame header parsing (`ColorConfig`, tile, quantization, loop filter, CDEF, and loop restoration metadata), and a 15-bit CDF Daala range decoder with CDF adaptation.
+- **Transform Pipeline:** SIMD inverse transforms (`IDCT`, `IADST`, `FLIPADST`, `IDENTITY`) targeting portable Linux `x86_64` (`x86_64_v2` baseline, `glibc 2.31`).
+- **Drop-In `libdav1d` v7 C ABI:** Exports `include/dav1d/` headers, shared/static libraries, and `pkg-config` metadata for ecosystem linking.
 
 ## Patent & Media Policy
+
 Tumbler implements **only** the royalty-free AV1 specification covered by the **Alliance for Open Media Patent License 1.0** (included verbatim in [PATENTS.AV1](PATENTS.AV1) and installed with binary outputs). Software decoders for patent-encumbered codecs (H.264/AVC, H.265/HEVC, AAC, VC-1) are intentionally out of scope.
 
 ## Building & Testing
@@ -35,10 +36,14 @@ zig build test --summary all
 zig build -Doptimize=ReleaseSafe -Dglibc-compat=true
 ```
 
+## Releases & Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/buntatoes/tumbler/releases) for version history, decoder milestones, and release notes.
+
 ## Licensing & Attribution
 
-- **Source Code (Apache-2.0)**: All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
-- **Name & Logo (All Rights Reserved)**: The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The Apache License 2.0 does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
+- **Source Code (Apache-2.0):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
+- **Name & Logo (All Rights Reserved):** The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The Apache License 2.0 does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
 
 ## Trademarks & Non-Affiliation
 
