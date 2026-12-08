@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: BlueOak-1.0.0
+// SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 buntatoes
 //
 // Tumbler: AV1 Tile Group (`OBU_TILE_GROUP` / `OBU_FRAME`) parser and Stage 3 intra block reconstruction.

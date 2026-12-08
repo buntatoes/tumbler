@@ -5,7 +5,7 @@
 <h1 align="center">Tumbler</h1>
 
 <p align="center">
-  <strong>From-scratch Blue Oak Model License 1.0.0 (<code>BlueOak-1.0.0</code>) AV1 video decoder written in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a>.</strong>
+  <strong>From-scratch BSD-3-Clause AV1 video decoder written in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a>.</strong>
 </p>
 
 ---
@@ -42,8 +42,8 @@ See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/buntat
 
 ## Licensing & Attribution
 
-- **Source Code (BlueOak-1.0.0):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **Blue Oak Model License 1.0.0** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
-- **Name & Logo (All Rights Reserved):** The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The Blue Oak Model License 1.0.0 does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
+- **Source Code (BSD-3-Clause):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **BSD 3-Clause License** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
+- **Name & Logo (All Rights Reserved):** The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The BSD 3-Clause License does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
 
 ## Trademarks & Non-Affiliation
 
