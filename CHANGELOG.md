@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Verbatim Alliance for Open Media Patent License 1.0 (`PATENTS.AV1`) bundled with source and build outputs.
 
 ### Changed
+- Changed source license from Apache-2.0 to Blue Oak Model License 1.0.0 (`BlueOak-1.0.0`, [LICENSE](LICENSE)).
 - Wired Tumbler into Pisco (`AV1_DEP := tumbler`) as the in-house replacement for upstream `dav1d`.
 - Defaulted `x86_64` release builds to the portable `x86_64_v2` baseline (`glibc 2.31`).
 - Standardized repository layout, Linux `x86_64` platform documentation, licensing, trademark notices, and static `README.md`.

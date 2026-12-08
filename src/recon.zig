@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: BlueOak-1.0.0
 // Copyright (c) 2026 buntatoes
 //
 // Tumbler: AV1 Intra Prediction, Dequantization, and Pixel Plane Reconstruction (AV1 Spec Sections 7.11 & 7.12).

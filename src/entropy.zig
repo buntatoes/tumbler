@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: BlueOak-1.0.0
 // Copyright (c) 2026 buntatoes
 //
 // Tumbler: AV1 multi-symbol arithmetic entropy decoder (15-bit CDF range coder, AV1 Spec Section 8.2).

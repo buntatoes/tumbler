@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0
+/* SPDX-License-Identifier: BlueOak-1.0.0
  * Copyright (c) 2026 buntatoes
  *
  * Tumbler independent AV1 decoder (C-ABI compatibility layer, not affiliated with VideoLAN or dav1d).
