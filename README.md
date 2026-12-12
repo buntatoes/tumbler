@@ -5,7 +5,7 @@
 <h1 align="center">Tumbler</h1>
 
 <p align="center">
-  <strong>From-scratch BSD-3-Clause AV1 video decoder written in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a>.</strong>
+  <strong>From-scratch BSD-3-Clause AV1 video decoder written in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a> (currently aimed exclusively at FreeBSD).</strong>
 </p>
 
 ---
@@ -20,7 +20,7 @@
 ### Key Capabilities
 
 - **AV1 Bitstream & Entropy Core:** OBU/LEB128 framing, sequence and frame header parsing (`ColorConfig`, tile, quantization, loop filter, CDEF, and loop restoration metadata), and a 15-bit CDF Daala range decoder with CDF adaptation.
-- **Transform Pipeline:** SIMD inverse transforms (`IDCT`, `IADST`, `FLIPADST`, `IDENTITY`) targeting portable Linux `x86_64` (`x86_64_v2` baseline, `glibc 2.31`).
+- **Transform Pipeline:** SIMD inverse transforms (`IDCT`, `IADST`, `FLIPADST`, `IDENTITY`) targeting portable `x86_64` (`x86_64_v2` baseline; currently aimed exclusively at FreeBSD).
 - **Drop-In `libdav1d` v7 C ABI:** Exports `include/dav1d/` headers, shared/static libraries, and `pkg-config` metadata for ecosystem linking.
 
 ## Patent & Media Policy
