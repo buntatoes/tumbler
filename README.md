@@ -11,7 +11,7 @@
 ---
 
 > [!NOTE]
-> **Developer's Note:** I am currently in college for Computer Science and learning programming, with an understanding of the core concepts behind low-level languages and other programming languages. I personally designed this project and bounced ideas off of AI (Google Gemini / Antigravity), which assisted in its development.
+> **Developer's Note:** I am currently in college for Computer Science and learning programming, with an understanding of the core concepts behind low-level languages and other programming languages. AI was used throughout this project for coding/development.
 
 ## Overview
 
