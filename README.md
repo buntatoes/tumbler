@@ -36,13 +36,13 @@ zig build test --summary all
 zig build -Doptimize=ReleaseSafe -Dglibc-compat=true
 ```
 
-## Releases & Changelog
+## Documentation
 
-See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/buntatoes/tumbler/releases) for version history, decoder milestones, and release notes.
+- [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/buntatoes/tumbler/releases) · [AV1 Patent License](PATENTS.AV1)
 
 ## Licensing & Attribution
 
-- **Source Code (BSD-3-Clause):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **BSD 3-Clause License** — see [LICENSE](LICENSE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
+- **Source Code (BSD-3-Clause):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **BSD 3-Clause License** — see [LICENSE](LICENSE) and [NOTICE](NOTICE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
 - **Name & Logo (All Rights Reserved):** The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The BSD 3-Clause License does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
 
 ## Trademarks & Non-Affiliation
