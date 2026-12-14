@@ -5,7 +5,7 @@
 <h1 align="center">Tumbler</h1>
 
 <p align="center">
-  <strong>From-scratch BSD-3-Clause AV1 video decoder written in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a> (currently aimed exclusively at FreeBSD).</strong>
+  <strong>Royalty-free AV1 video decoder built from scratch in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a> on FreeBSD.</strong>
 </p>
 
 ---
@@ -15,36 +15,28 @@
 
 ## Overview
 
-**Tumbler** is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Wired into **[Pisco](https://github.com/buntatoes/pisco)** (`AV1_DEP := tumbler`), it exports thin C ABI compatibility headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links directly without modification.
-
-### Key Capabilities
-
-- **AV1 Bitstream & Entropy Core:** OBU/LEB128 framing, sequence and frame header parsing (`ColorConfig`, tile, quantization, loop filter, CDEF, and loop restoration metadata), and a 15-bit CDF Daala range decoder with CDF adaptation.
-- **Transform Pipeline:** SIMD inverse transforms (`IDCT`, `IADST`, `FLIPADST`, `IDENTITY`) targeting portable `x86_64` (`x86_64_v2` baseline; currently aimed exclusively at FreeBSD).
-- **Drop-In `libdav1d` v7 C ABI:** Exports `include/dav1d/` headers, shared/static libraries, and `pkg-config` metadata for ecosystem linking.
+Tumbler implements the royalty-free AV1 video specification from scratch in Zig and Assembly. It exports a drop-in `libdav1d` v7 C ABI for GStreamer inside the [Pisco](https://github.com/buntatoes/pisco) compatibility stack.
 
 ## Patent & Media Policy
 
-Tumbler implements **only** the royalty-free AV1 specification covered by the **Alliance for Open Media Patent License 1.0** (included verbatim in [PATENTS.AV1](PATENTS.AV1) and installed with binary outputs). Software decoders for patent-encumbered codecs (H.264/AVC, H.265/HEVC, AAC, VC-1) are intentionally out of scope.
+Tumbler implements only the royalty-free AV1 specification covered by the Alliance for Open Media Patent License 1.0 (see [PATENTS.AV1](PATENTS.AV1)). Software decoders for patent-encumbered codecs (H.264/AVC, H.265/HEVC, AAC, VC-1) are out of scope.
 
-## Building & Testing
+## Quick Start
 
 Requires **Zig 0.17+**:
 
 ```bash
+zig build -Doptimize=ReleaseSafe
 zig build test --summary all
-zig build -Doptimize=ReleaseSafe -Dglibc-compat=true
 ```
 
-## Documentation
+## Documentation & Ecosystem
 
-- [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/buntatoes/tumbler/releases) · [AV1 Patent License](PATENTS.AV1)
+- [Architecture & Build Details](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/buntatoes/tumbler/releases) · [AV1 Patent License](PATENTS.AV1)
+- Part of the BSD-3-Clause [Pisco](https://github.com/buntatoes/pisco) stack alongside [Shochu](https://github.com/buntatoes/shochu), [Bitters](https://github.com/buntatoes/bitters), [Tonic](https://github.com/buntatoes/tonic), [Coupe](https://github.com/buntatoes/coupe), and [Potato](https://github.com/buntatoes/potato).
 
-## Licensing & Attribution
+## Licensing & Trademarks
 
-- **Source Code (BSD-3-Clause):** All source code in this repository is `Copyright (c) 2026 buntatoes` and licensed under the **BSD 3-Clause License** — see [LICENSE](LICENSE) and [NOTICE](NOTICE). AV1 patent grants are covered by the **Alliance for Open Media Patent License 1.0** — see [PATENTS.AV1](PATENTS.AV1).
-- **Name & Logo (All Rights Reserved):** The **Tumbler** name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.` The BSD 3-Clause License does not grant trademark rights to use the Tumbler name or logo except as required for reasonable and customary attribution.
-
-## Trademarks & Non-Affiliation
-
-Tumbler is an independent project by `buntatoes` and is not affiliated with, endorsed by, or sponsored by the Alliance for Open Media, VideoLAN, the GStreamer project, or Valve Corporation. **AV1** is a trademark of the Alliance for Open Media; **dav1d** is a project of VideoLAN; **Steam** and **Proton** are trademarks of Valve Corporation. All third-party C-ABI symbol and header names are used solely for technical interoperability.
+- **Source Code:** Licensed under the [BSD 3-Clause License](LICENSE) (`Copyright (c) 2026 buntatoes`; see [NOTICE](NOTICE) and [PATENTS.AV1](PATENTS.AV1)).
+- **Name & Logo:** The Tumbler name, wordmark, and logo (`assets/tumbler-logo.png`) are `Copyright (c) 2026 buntatoes. All rights reserved.`
+- **Non-Affiliation:** Tumbler is an independent project with no affiliation or endorsement. AV1, dav1d, GStreamer, Steam, and Proton belong to their respective owners.
