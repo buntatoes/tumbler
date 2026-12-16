@@ -5,7 +5,7 @@
 <h1 align="center">Tumbler</h1>
 
 <p align="center">
-  <strong>Royalty-free AV1 video decoder built from scratch in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/pisco">Pisco</a> on FreeBSD.</strong>
+  <strong>Royalty-free AV1 video decoder built from scratch in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/shochu">Shochu</a> on FreeBSD.</strong>
 </p>
 
 ---
@@ -15,7 +15,7 @@
 
 ## Overview
 
-Tumbler implements the royalty-free AV1 video specification from scratch in Zig and Assembly. It exports a drop-in `libdav1d` v7 C ABI for GStreamer inside the [Pisco](https://github.com/buntatoes/pisco) compatibility stack.
+Tumbler implements the royalty-free AV1 video specification from scratch in Zig and Assembly. It exports a drop-in `libdav1d` v7 C ABI for standalone use and GStreamer inside the [Shochu](https://github.com/buntatoes/shochu) compatibility stack.
 
 ## Patent & Media Policy
 
@@ -33,7 +33,7 @@ zig build test --summary all
 ## Documentation & Ecosystem
 
 - [Architecture & Build Details](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/buntatoes/tumbler/releases) · [AV1 Patent License](PATENTS.AV1)
-- Part of the BSD-3-Clause [Pisco](https://github.com/buntatoes/pisco) stack alongside [Shochu](https://github.com/buntatoes/shochu), [Bitters](https://github.com/buntatoes/bitters), [Tonic](https://github.com/buntatoes/tonic), [Coupe](https://github.com/buntatoes/coupe), and [Potato](https://github.com/buntatoes/potato).
+- Part of the BSD-3-Clause [Shochu](https://github.com/buntatoes/shochu) stack alongside [Bitters](https://github.com/buntatoes/bitters), [Tonic](https://github.com/buntatoes/tonic), [Coupe](https://github.com/buntatoes/coupe), and [Potato](https://github.com/buntatoes/potato).
 
 ## Licensing & Trademarks
 

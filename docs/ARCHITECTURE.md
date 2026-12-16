@@ -1,6 +1,6 @@
 # Tumbler Architecture
 
-Tumbler is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Wired into [Pisco](https://github.com/buntatoes/pisco) (`AV1_DEP := tumbler`), it exports thin C ABI headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links without modification.
+Tumbler is a from-scratch **Zig + Assembly** implementation of the royalty-free **AV1** video bitstream specification (Alliance for Open Media) with zero C implementation code. Built for standalone use and [Shochu](https://github.com/buntatoes/shochu), it exports thin C ABI headers in `include/dav1d/` and a drop-in `libdav1d` v7 C ABI shared library so GStreamer's `gst-plugins-rs` (`libgstdav1d.so`) links without modification.
 
 ## Subsystems
 

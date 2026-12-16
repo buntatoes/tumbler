@@ -14,6 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Relicensed source code to the BSD 3-Clause License (`BSD-3-Clause`, [LICENSE](LICENSE)).
-- Wired Tumbler into Pisco (`AV1_DEP := tumbler`) as the in-house replacement for upstream `dav1d`.
+- Configured Tumbler as a drop-in replacement for upstream `dav1d`.
 - Defaulted `x86_64` release builds to the portable `x86_64_v2` baseline (`glibc 2.31`).
 - Standardized repository layout, Linux `x86_64` platform documentation, licensing, trademark notices, and static `README.md`.
