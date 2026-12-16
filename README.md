@@ -8,6 +8,10 @@
   <strong>Royalty-free AV1 video decoder built from scratch in Zig and Assembly with drop-in <code>libdav1d</code> C ABI compatibility for <a href="https://github.com/buntatoes/shochu">Shochu</a> on FreeBSD.</strong>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img alt="License: BSD-3-Clause" src="https://img.shields.io/badge/License-BSD_3--Clause-blue.svg" /></a>
+</p>
+
 ---
 
 > [!NOTE]
